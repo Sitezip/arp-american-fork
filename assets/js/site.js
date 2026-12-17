@@ -238,6 +238,106 @@
     }).join("");
   }
 
+  /* ---------- Meetings map (Schedule page) ----------
+     "View all meetings on a map" opens a large modal with a Leaflet/OpenStreetMap map.
+     Leaflet and map.js are loaded only when the modal is first opened. */
+  var mapModal = null, mapInstance = null, mapLoading = null, mapOpener = null;
+
+  function loadAsset(tag, attrs) {
+    return new Promise(function (resolve, reject) {
+      var el = document.createElement(tag);
+      Object.keys(attrs).forEach(function (k) { el[k] = attrs[k]; });
+      el.onload = resolve;
+      el.onerror = function () { reject(new Error("load failed: " + (attrs.src || attrs.href))); };
+      document.head.appendChild(el);
+    });
+  }
+  function loadMapLibs() {
+    if (window.L && window.ARPMeetingsMap) return Promise.resolve();
+    if (!mapLoading) {
+      mapLoading = loadAsset("link", { rel: "stylesheet", href: "/assets/vendor/leaflet/leaflet.css" })
+        .then(function () { return window.L ? null : loadAsset("script", { src: "/assets/vendor/leaflet/leaflet.js" }); })
+        .then(function () { return window.ARPMeetingsMap ? null : loadAsset("script", { src: "/assets/js/map.js" }); })
+        .catch(function (e) { mapLoading = null; throw e; });
+    }
+    return mapLoading;
+  }
+  function focusables(root) {
+    return Array.prototype.filter.call(
+      root.querySelectorAll('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"]),input,select,textarea'),
+      function (el) { return el.offsetParent !== null || el === document.activeElement; });
+  }
+  function buildMapModal() {
+    if (mapModal) return mapModal;
+    var d = document.createElement("div");
+    d.className = "map-modal";
+    d.id = "map-modal";
+    d.hidden = true;
+    d.innerHTML =
+      '<div class="map-modal-backdrop" data-map-close></div>' +
+      '<div class="map-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="map-modal-title">' +
+      '<div class="map-modal-head"><div><h2 id="map-modal-title">In-person meetings map</h2>' +
+      '<p class="small muted" id="map-modal-status" aria-live="polite">Loading map…</p></div>' +
+      '<button type="button" class="map-modal-close" data-map-close aria-label="Close map"><span aria-hidden="true">&times;</span> Close</button></div>' +
+      '<p class="note small map-modal-note" id="map-modal-note" hidden></p>' +
+      '<div class="map-modal-body"><div id="meetings-map" role="region" aria-label="Map of in-person meeting locations"></div></div>' +
+      '<p class="small muted map-modal-foot">Zoom / phone meetings are not shown on the map. Addresses are shown as listed in the schedule.</p>' +
+      "</div>";
+    document.body.appendChild(d);
+    d.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-map-close]")) closeMapModal();
+    });
+    d.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" || e.key === "Esc") { e.preventDefault(); closeMapModal(); return; }
+      if (e.key !== "Tab") return;
+      var f = focusables(d);
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !d.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !d.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+    });
+    mapModal = d;
+    return d;
+  }
+  function closeMapModal() {
+    if (!mapModal || mapModal.hidden) return;
+    mapModal.hidden = true;
+    document.documentElement.classList.remove("map-modal-open");
+    if (mapOpener && document.contains(mapOpener)) mapOpener.focus();
+  }
+  function openMapModal(opener, meetings) {
+    mapOpener = opener;
+    var d = buildMapModal();
+    d.hidden = false;
+    document.documentElement.classList.add("map-modal-open");
+    d.querySelector(".map-modal-close").focus();
+    var status = d.querySelector("#map-modal-status");
+    Promise.all([loadMapLibs(), getJSON("/data/geocodes.json")]).then(function (res) {
+      if (!mapInstance) {
+        mapInstance = window.ARPMeetingsMap.init({
+          modal: d, mapEl: d.querySelector("#meetings-map"), statusEl: status,
+          noteEl: d.querySelector("#map-modal-note"), meetings: meetings, geocodes: res[1]
+        });
+      }
+      // Let the modal finish layout, then size the map and fit all markers.
+      requestAnimationFrame(function () { if (!d.hidden) mapInstance.refresh(); });
+      setTimeout(function () { if (!d.hidden) mapInstance.refresh(); }, 250);
+    }).catch(function () {
+      status.innerHTML = 'The map could not be loaded. Each meeting in the list below has an "Open in Google Maps" link.';
+    });
+  }
+  function addMapLink(sched, data) {
+    if (!sched || document.getElementById("open-map")) return;
+    if (!data.meetings.some(function (m) { return m.format === "in-person" && m.location; })) return;
+    var p = document.createElement("p");
+    p.className = "map-link-row";
+    p.innerHTML = '<button type="button" class="btn map-open-btn" id="open-map" aria-haspopup="dialog" aria-controls="map-modal">' +
+      '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>' +
+      "View all meetings on a map</button>";
+    sched.parentNode.insertBefore(p, sched);
+    p.querySelector("#open-map").addEventListener("click", function (e) { openMapModal(e.currentTarget, data.meetings); });
+  }
+
   /* ---------- Boot ---------- */
   getJSON("/data/site.json").then(function (site) {
     renderChrome(site);
@@ -251,7 +351,7 @@
         if (!sched) return;
         // Links are optional; if zoom-links.json fails, the schedule still renders without them.
         getJSON("/data/zoom-links.json").then(function (z) { zoomLinks = z; }).catch(function () { zoomLinks = null; })
-          .then(function () { renderSchedule(sched, data, site); });
+          .then(function () { renderSchedule(sched, data, site); addMapLink(sched, data); });
       }).catch(function () {
         if (sched) sched.innerHTML = '<p class="note">The schedule could not be loaded. Please refresh, or use the <a href="https://addictionrecovery.churchofjesuschrist.org/">official meeting finder</a>.</p>';
       });

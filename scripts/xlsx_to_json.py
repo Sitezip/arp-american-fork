@@ -33,6 +33,9 @@ What it does
   made in the spreadsheet itself.
 - Zoom join links, meeting IDs, passcodes, and the call-in number are NEVER
   written to the output (they are shared on request by a coordinator).
+- After writing meetings.json it runs scripts/geocode_meetings.py, which adds map
+  coordinates to data/geocodes.json for any in-person address not already cached
+  (used by the Schedule page meetings map). Use --skip-geocode to skip that step.
 
 Review the diff of data/meetings.json before committing.
 """
@@ -98,6 +101,8 @@ def main():
     ap.add_argument("--updated", help="Drive modifiedTime of the spreadsheet (e.g. 2026-10-30T16:50:55Z) or YYYY-MM-DD in America/Denver")
     ap.add_argument("--sheet", default="Regular")
     ap.add_argument("--out", default=str(Path(__file__).resolve().parent.parent / "data" / "meetings.json"))
+    ap.add_argument("--skip-geocode", action="store_true", help="do not update data/geocodes.json (meetings map coordinates)")
+    ap.add_argument("--geocodes", help="geocode cache path (default data/geocodes.json)")
     a = ap.parse_args()
 
     wb = openpyxl.load_workbook(a.xlsx, data_only=True)
@@ -175,6 +180,19 @@ def main():
         sys.exit("Safety check failed: output looks like it contains Zoom codes. Nothing written.")
     Path(a.out).write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
     print(f"Wrote {len(meetings)} meetings to {a.out} (schedule date {out['schedule_updated']})")
+
+    # Meetings map: look up coordinates only for in-person addresses missing from data/geocodes.json.
+    # A failure here never blocks the schedule update; it is reported so it can be reviewed.
+    if not a.skip_geocode:
+        import subprocess
+        geo = Path(__file__).resolve().parent / "geocode_meetings.py"
+        cmd = [sys.executable, str(geo), "--meetings", str(a.out)]
+        if a.geocodes:
+            cmd += ["--cache", a.geocodes]
+        rc = subprocess.run(cmd).returncode
+        if rc != 0:
+            print(f"WARNING: geocode_meetings.py exited with {rc}; check data/geocodes.json before committing.",
+                  file=sys.stderr)
 
 
 if __name__ == "__main__":

@@ -74,6 +74,30 @@ or complete addresses in the script or in `meetings.json`; any change must be ma
 spreadsheet itself. Map links may still append the city from the meeting name if the address has
 no city, plus ", UT", so the pin can be found—this does not change the published address text.
 
+## Meetings map (Schedule page)
+
+The Schedule page has a **"View all meetings on a map"** button that opens a large map window
+(Leaflet with OpenStreetMap tiles, loaded only when opened). Each in-person location has one marker;
+clicking it shows every meeting at that building (day, time, meeting name, type, who it's for,
+the address exactly as written in the sheet, and a "Get directions" link that uses the same Google
+Maps link as the meeting card). Zoom / phone meetings are never shown on the map.
+
+Marker positions come from `data/geocodes.json`, keyed by the address exactly as written in the
+sheet. `scripts/xlsx_to_json.py` runs `scripts/geocode_meetings.py` automatically after it writes
+`meetings.json`. That script looks up **only addresses missing from the cache** with OpenStreetMap
+Nominatim (at most one request per second), using the same lookup text as the Google Maps links
+(city and ", UT" appended for the lookup only). Results outside Utah County are rejected. If an
+address can't be placed reliably it is not cached, a warning is printed, and the map lists that
+address under the map instead of putting a wrong pin on it.
+
+After each sync:
+
+- Run `python3 scripts/geocode_meetings.py --check` (no network). It exits with 1 if an in-person
+  address has no coordinates.
+- If needed, run `python3 scripts/geocode_meetings.py` by hand, or use `--skip-geocode` on the
+  converter to skip the lookup.
+- Review `git diff data/geocodes.json` and commit it together with `data/meetings.json`.
+
 ## Editing one meeting by hand
 
 Each meeting in `data/meetings.json` looks like this:

@@ -1,0 +1,68 @@
+{
+  "_comment": "Map coordinates for in-person meeting addresses, used by the Schedule page map. Keys are addresses exactly as written in the spreadsheet. Maintained by scripts/geocode_meetings.py, which looks up only addresses missing here. Zoom/phone meetings are never mapped. See CONTENT-EDITING.md.",
+  "addresses": {
+    "240 S Center St, American Fork": {
+      "lat": 40.371712,
+      "lng": -111.799428,
+      "query": "240 S Center St, American Fork, UT",
+      "matched": "The Church of Jesus Christ of Latter-day Saints, 240, Center Street, American Fork, Utah County, Utah, 84003, United States",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "2868 N. Center St. Lehi, UT": {
+      "lat": 40.423061,
+      "lng": -111.849794,
+      "query": "2868 N. Center St. Lehi, UT",
+      "matched": "2868, North Center Street, Lehi, Utah County, Utah, 84043, United States",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "4580 W. Cedar Hills Dr., Cedar Hills": {
+      "lat": 40.41626,
+      "lng": -111.767994,
+      "query": "4580 W. Cedar Hills Dr., Cedar Hills, UT",
+      "matched": "The Church of Jesus Christ of Latter-day Saints, 4580, Cedar Hills Drive, Cedar Hills, Utah County, Utah, 84062, United States",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "5475 W 10400 N, Highland": {
+      "lat": 40.420801,
+      "lng": -111.788955,
+      "query": "5475 W 10400 N, Highland, UT",
+      "matched": "5475, West 10400 North, Highland, Utah County, Utah, 84003, United States",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "5475 W 10400 N. Highland, UT": {
+      "lat": 40.420801,
+      "lng": -111.788955,
+      "query": "5475 W 10400 N. Highland, UT",
+      "matched": "5475, West 10400 North, Highland, Utah County, Utah, 84003, United States",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "580 N. Caveman Blvd.": {
+      "lat": 40.388493,
+      "lng": -111.781885,
+      "query": "580 N. Caveman Blvd., American Fork, UT",
+      "matched": "American Fork High Seminary, 580, Caveman Boulevard, American Fork, Utah County, Utah, 84003, United States",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "647 N 300 E, Pleasant Grove": {
+      "lat": 40.370287,
+      "lng": -111.737116,
+      "query": "647 N 300 E, Pleasant Grove, UT",
+      "matched": "647, 300 East, Pleasant Grove, Utah County, Utah, 84062, United States",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "835 N 900 E, American Fork": {
+      "lat": 40.393971,
+      "lng": -111.77339,
+      "query": "835 N 900 E, American Fork, UT",
+      "matched": "835, 900 East, American Fork, Utah County, Utah, 84003, United States",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "975 N 60 E, American Fork": {
+      "lat": 40.3963,
+      "lng": -111.797047,
+      "query": "975 N 60 E, American Fork, UT",
+      "matched": "975, 60 East, American Fork, Utah County, Utah, 84003, United States",
+      "source": "OpenStreetMap Nominatim"
+    }
+  }
+}
