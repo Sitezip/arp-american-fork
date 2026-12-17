@@ -98,6 +98,7 @@ p{margin:0 0 14px}
 .meeting .where{margin:0 0 8px}
 .meeting .btn{min-height:44px;padding:8px 14px;font-size:.95rem}
 .zoom-details{font-size:.95rem;color:var(--muted);margin:4px 0 0}
+.zoom-church-link{font-size:.95rem;margin:6px 0 0}
 .zoom-details code{font-size:1rem;color:var(--text);background:var(--bg);padding:1px 6px;border-radius:4px}
 .empty{padding:20px;text-align:center}
 

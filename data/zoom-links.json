@@ -1,0 +1,34 @@
+{
+  "_comment": "Links from our Zoom/phone meetings to the matching 'Call-in Meeting' on the Church's official finder. Kept separate from meetings.json so the weekly spreadsheet sync never overwrites them. Each entry is matched at render time by day + time_sort + audience of a meeting with format 'zoom'. Only pages on addictionrecovery.churchofjesuschrist.org are allowed. Never store Zoom IDs, passcodes, join links or call-in numbers here. See CONTENT-EDITING.md.",
+  "general_url": "https://addictionrecovery.churchofjesuschrist.org/?lang=eng&clientTimezone=America/Denver&meetingTypes=phone&genders=menAndWomen,menOnly,womenOnly,ysaMenAndWomen,ysaMenOnly,ysaWomenOnly,couples,wives&groupTypes=all&page=1&lat=40.376895399999995&lng=-111.79576449999999&search=American%20Fork,%20UT",
+  "link_text": "Call-in meeting details on the Church's site",
+  "links": [
+    {
+      "day": "Monday",
+      "time_sort": "12:00",
+      "audience": "Men & Women",
+      "url": "https://addictionrecovery.churchofjesuschrist.org/?lang=eng&clientTimezone=America/Denver&meetingTypes=phone&genders=menAndWomen,menOnly,womenOnly,ysaMenAndWomen,ysaMenOnly,ysaWomenOnly,couples,wives&groupTypes=all&page=1&lat=40.376895399999995&lng=-111.79576449999999&search=American%20Fork,%20UT",
+      "target": "general",
+      "church_parent_id": 208,
+      "note": "Church listing: 'American Fork - Zoom/Phone In - General Addiction - Men & Women', Monday 12:00 PM. Parent-id link (id=208) did not open the detail reliably, so this uses the general call-in listing."
+    },
+    {
+      "day": "Tuesday",
+      "time_sort": "19:30",
+      "audience": "Couples",
+      "url": "https://addictionrecovery.churchofjesuschrist.org/?lang=eng&clientTimezone=America/Denver&meetingTypes=phone&genders=menAndWomen,menOnly,womenOnly,ysaMenAndWomen,ysaMenOnly,ysaWomenOnly,couples,wives&groupTypes=all&page=1&lat=40.376895399999995&lng=-111.79576449999999&search=American%20Fork,%20UT",
+      "target": "general",
+      "church_parent_id": 1859,
+      "note": "Church listing: 'American Fork - Zoom/Phone In - Pornography Addiction - Couples', Tuesday 7:30 PM. Parent-id link (id=1859) did not open the detail reliably, so this uses the general call-in listing."
+    },
+    {
+      "day": "Thursday",
+      "time_sort": "19:00",
+      "audience": "Women Only",
+      "url": "https://addictionrecovery.churchofjesuschrist.org/?lang=eng&clientTimezone=America/Denver&meetingTypes=phone&genders=menAndWomen,menOnly,womenOnly,ysaMenAndWomen,ysaMenOnly,ysaWomenOnly,couples,wives&groupTypes=all&page=1&lat=40.376895399999995&lng=-111.79576449999999&search=American%20Fork,%20UT&id=4629&selectedType=phone",
+      "target": "individual",
+      "church_parent_id": 4629,
+      "note": "Church listing: 'American Fork - Zoom/Phone In - General Addiction - Women Only', Thursday 7:00 PM. Parent-id link opened this meeting's detail page."
+    }
+  ]
+}

@@ -79,6 +79,26 @@
     });
   }
 
+  /* ---------- Zoom meeting links to the Church's call-in listings ----------
+     Stored in /data/zoom-links.json (not in meetings.json, which the weekly
+     spreadsheet sync regenerates). Matched by day + time_sort + audience. */
+  var zoomLinks = null;
+  var CHURCH_FINDER = "https://addictionrecovery.churchofjesuschrist.org/";
+  function zoomLinkFor(m) {
+    if (!zoomLinks || m.format !== "zoom") return "";
+    var list = zoomLinks.links || [];
+    for (var i = 0; i < list.length; i++) {
+      var l = list[i];
+      if (l.day === m.day && l.time_sort === m.time_sort && l.audience === m.audience) {
+        var u = l.url || zoomLinks.general_url || "";
+        return u.indexOf(CHURCH_FINDER) === 0 ? u : "";
+      }
+    }
+    // A Zoom meeting added to the sheet later: fall back to the general call-in listing.
+    var g = zoomLinks.general_url || "";
+    return g.indexOf(CHURCH_FINDER) === 0 ? g : "";
+  }
+
   /* ---------- Schedule ---------- */
   function renderSchedule(el, data, site) {
     var meetings = data.meetings.slice();
@@ -127,6 +147,11 @@
       if (m.format === "zoom") {
         // Zoom codes are never published; details are shared on request.
         body += '<p class="zoom-details">Zoom details are shared on request. <a href="/contact">Contact a coordinator</a>.</p>';
+        var zl = zoomLinkFor(m);
+        if (zl) {
+          body += '<p class="zoom-church-link"><a href="' + esc(zl) + '" target="_blank" rel="noopener">' +
+            esc(zoomLinks.link_text || "Call-in meeting details on the Church's site") + " \u2197</a></p>";
+        }
       } else {
         body += '<p class="where">' + esc(m.location) + "</p>" +
           '<div class="btn-row"><a class="btn secondary" href="' + esc(m.map_url) + '" target="_blank" rel="noopener" aria-label="Map: ' + esc(m.location) + '">Open in Google Maps</a></div>';
@@ -223,7 +248,10 @@
       getJSON("/data/meetings.json").then(function (data) {
         upd.forEach(function (u) { u.textContent = fmtDate(data.schedule_updated); });
         cnt.forEach(function (u) { u.textContent = data.meetings.length; });
-        if (sched) renderSchedule(sched, data, site);
+        if (!sched) return;
+        // Links are optional; if zoom-links.json fails, the schedule still renders without them.
+        getJSON("/data/zoom-links.json").then(function (z) { zoomLinks = z; }).catch(function () { zoomLinks = null; })
+          .then(function () { renderSchedule(sched, data, site); });
       }).catch(function () {
         if (sched) sched.innerHTML = '<p class="note">The schedule could not be loaded. Please refresh, or use the <a href="https://addictionrecovery.churchofjesuschrist.org/">official meeting finder</a>.</p>';
       });

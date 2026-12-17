@@ -32,6 +32,26 @@ the data files, the page text, and these docs. Zoom meetings show day, time, typ
 `scripts/xlsx_to_json.py` drops those spreadsheet columns, and it refuses to write output that
 looks like it contains codes.
 
+## Links to the Church's call-in meetings (Zoom meetings)
+
+Each Zoom / phone meeting on the Schedule page has a link, "Call-in meeting details on the Church's
+site", that opens the matching call-in meeting on the Church's official meeting finder in a new tab.
+The link itself contains no codes; the Church's page shows the call-in details.
+
+The links live in `data/zoom-links.json`, **not** in `data/meetings.json`, so the weekly spreadsheet
+sync (which regenerates `meetings.json`) never removes them. `assets/js/site.js` matches each link to
+a Zoom meeting by `day` + `time_sort` + `audience` when the page loads.
+
+- `general_url` is the Church's call-in listing for American Fork, UT (phone/video meetings).
+- Each entry in `links` has a `url`. Use the meeting's own page on the Church site, in the stable form
+  `...?id=<parent id>&selectedType=phone` (the parent id stays the same from week to week). Do **not**
+  use `meetingId=<number>`: that number belongs to one week's occurrence. If the meeting's own page
+  doesn't open reliably, use `general_url`.
+- A Zoom meeting with no matching entry (for example a new one added to the sheet) links to
+  `general_url`. If a Zoom meeting moves to a different day or time in the sheet, update its entry
+  here to match.
+- Only URLs on `https://addictionrecovery.churchofjesuschrist.org/` are used.
+
 ## Updating the schedule from the spreadsheet
 
 **Source of truth:** Elder Randy Olsen's live spreadsheet **"Meeting Schedule - AF ARP 10-5-26.xlsx"**
