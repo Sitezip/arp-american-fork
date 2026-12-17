@@ -150,7 +150,7 @@
         var zl = zoomLinkFor(m);
         if (zl) {
           body += '<p class="zoom-church-link"><a href="' + esc(zl) + '" target="_blank" rel="noopener">' +
-            esc(zoomLinks.link_text || "Call-in meeting details on the Church's site") + " \u2197</a></p>";
+            esc(zoomLinks.link_text || "Call-in meeting details on the Church's site") + "\u00a0\u2197</a></p>";
         }
       } else {
         body += '<p class="where">' + esc(m.location) + "</p>" +
