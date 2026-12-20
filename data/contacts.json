@@ -9,15 +9,6 @@
         { "label": "Sister Olsen", "phone": "801-473-0179" }
       ],
       "email": "arpolsens@gmail.com"
-    },
-    {
-      "names": "Elder & Sister Kallas",
-      "role": "Facilitator Coordinators",
-      "people": [
-        { "label": "Elder Kallas", "phone": "801-787-5015" },
-        { "label": "Sister Kallas", "phone": "801-362-0339" }
-      ],
-      "email": ""
     }
   ]
 }
