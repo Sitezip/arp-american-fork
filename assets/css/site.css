@@ -109,6 +109,7 @@ p{margin:0 0 14px}
 .video-card{text-decoration:none;color:var(--text);display:block;overflow:hidden;padding:0}
 .video-card img{aspect-ratio:16/9;object-fit:cover;width:100%}
 .video-card span{display:block;padding:12px 14px;font-weight:700}
+.contacts-list{display:grid;gap:16px}
 .contact-card dl{margin:0}
 .contact-card dt{font-weight:700;margin-top:10px}
 .contact-card dd{margin:2px 0 0}
