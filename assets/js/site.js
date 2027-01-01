@@ -145,8 +145,23 @@
         '<li class="' + (m.format === "zoom" ? "fmt-zoom" : "") + '">' + (m.format === "zoom" ? "Zoom / phone" : "In person") + "</li></ul>";
       var body = "";
       if (m.format === "zoom") {
-        // Zoom codes are never published; details are shared on request.
-        body += '<p class="zoom-details">Zoom details are shared on request. <a href="/contact">Contact a coordinator</a>.</p>';
+        var zoomUrl = m.zoom_url || "";
+        var phone = m.phone || "";
+        if (zoomUrl || phone) {
+          body += '<div class="btn-row">';
+          if (zoomUrl) {
+            body += '<a class="btn" href="' + esc(zoomUrl) + '" target="_blank" rel="noopener">Join on Zoom</a>';
+          }
+          if (phone) {
+            body += '<a class="btn secondary" href="tel:' + esc(String(phone).replace(/[^\d+]/g, "")) +
+              '">Call in: ' + esc(phone) + "</a>";
+          }
+          body += "</div>";
+        }
+        var zoomBits = [];
+        if (m.meeting_id) zoomBits.push("Meeting ID <code>" + esc(m.meeting_id) + "</code>");
+        if (m.passcode) zoomBits.push("Passcode <code>" + esc(m.passcode) + "</code>");
+        if (zoomBits.length) body += '<p class="zoom-details">' + zoomBits.join(" · ") + "</p>";
         var zl = zoomLinkFor(m);
         if (zl) {
           body += '<p class="zoom-church-link"><a href="' + esc(zl) + '" target="_blank" rel="noopener">' +
