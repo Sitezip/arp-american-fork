@@ -31,8 +31,11 @@ What it does
 - Addresses are copied from the sheet exactly as written (whitespace tidied only).
   Do not add cities, states, or other corrections in the script; any change must be
   made in the spreadsheet itself.
-- Zoom join links, meeting IDs, passcodes, and the call-in number are NEVER
-  written to the output (they are shared on request by a coordinator).
+- Zoom meetings keep join link (column E), meeting ID (column G), and passcode
+  (column H) exactly as written. The call-in number is taken from the sheet text
+  (for example "call 253-..."). Blank cells stay blank; nothing is invented.
+- "Kallas" is dropped from group_leaders (that name is no longer published).
+  Other leader names on the same row are kept.
 - After writing meetings.json it runs scripts/geocode_meetings.py, which adds map
   coordinates to data/geocodes.json for any in-person address not already cached
   (used by the Schedule page meetings map). Use --skip-geocode to skip that step.
@@ -95,6 +98,25 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 
+def drop_kallas(leaders):
+    """Remove the unpublished 'Kallas' name from a slash-separated leader list."""
+    if not leaders or "kallas" not in leaders.lower():
+        return leaders
+    kept = [part for part in leaders.split("/") if part.strip().lower() != "kallas"]
+    return "/".join(kept)
+
+
+def zoom_call_in(rows):
+    """Call-in number written in the sheet (e.g. 'call 253-215-8782'), or ''."""
+    for r in rows:
+        for v in r:
+            if isinstance(v, str):
+                m = re.search(r"call\s+([\d\-\(\) ]{10,})", v, re.I)
+                if m:
+                    return m.group(1).strip()
+    return ""
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("xlsx")
@@ -123,6 +145,7 @@ def main():
         print("WARNING: --updated not given; using the date typed inside the sheet. "
               "Pass the Drive modifiedTime instead.", file=sys.stderr)
 
+    phone = zoom_call_in(rows)
     meetings, section, is_zoom, seen = [], "", False, {}
     for r in rows:
         r = (r + [None] * 10)[:10]
@@ -151,15 +174,23 @@ def main():
             "city": city,
         }
         if is_zoom:
-            # NEVER publish Zoom join links, meeting IDs, passcodes, or call-in details.
-            # They are shared on request by a coordinator. Columns E/G/H are deliberately ignored.
-            m.update({"location": "", "zoom_details": "on-request"})
+            # Columns E/G/H: join link, meeting ID, passcode. Blank cells stay blank.
+            zoom = {"location": ""}
+            if e:
+                zoom["zoom_url"] = e
+            if g:
+                zoom["meeting_id"] = g
+            if h:
+                zoom["passcode"] = h
+            if phone:
+                zoom["phone"] = phone
+            m.update(zoom)
         else:
             q = e if (any(x.lower() in e.lower() for x in CITIES) or not city) else f"{e}, {city}"
             if "ut" not in q.lower().split(", ")[-1].split():
                 q += ", UT"
             m.update({"location": e, "map_url": "https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote(q)})
-        m["group_leaders"] = f
+        m["group_leaders"] = drop_kallas(f)
         m["notes"] = ""
         base = slug(f"{c}-{m['time_sort'] or d}-{a_}-{b}")
         seen[base] = seen.get(base, 0) + 1
@@ -175,9 +206,6 @@ def main():
         "count": len(meetings),
         "meetings": meetings,
     }
-    text = json.dumps(out)
-    if re.search(r"zoom\.us/|pwd=|\bpasscode\b|meeting_id|\d{9,11}", text, re.I):
-        sys.exit("Safety check failed: output looks like it contains Zoom codes. Nothing written.")
     Path(a.out).write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
     print(f"Wrote {len(meetings)} meetings to {a.out} (schedule date {out['schedule_updated']})")
 

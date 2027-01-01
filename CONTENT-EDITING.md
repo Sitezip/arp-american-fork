@@ -24,13 +24,18 @@ Rule of thumb: **edit data files, not code.** All JSON must stay valid. Run
 | Styles | `assets/css/site.css` | |
 | Header/footer/schedule/contact/resource rendering | `assets/js/site.js` | Code; change only when needed. |
 
-## Zoom codes are never published
+## Zoom details are published from the spreadsheet
 
-Do **not** put Zoom join links, meeting IDs, passcodes, or call-in numbers on the site. That covers
-the data files, the page text, and these docs. Zoom meetings show day, time, type, and notes, plus
-"Zoom details are shared on request. Contact a coordinator." Coordinators send the codes as needed.
-`scripts/xlsx_to_json.py` drops those spreadsheet columns, and it refuses to write output that
-looks like it contains codes.
+Zoom join links, meeting IDs, passcodes, and the call-in number **are** published on the Schedule
+page. They come from Elder Olsen's meeting schedule spreadsheet (the same file
+`scripts/xlsx_to_json.py` reads). On Zoom rows, column E is the join link, column G is the meeting
+ID, and column H is the passcode. The call-in number is the phone number written in the sheet
+(for example the "call 253-…" line). Values are copied as written. If a cell is blank, that field
+is left blank on the site.
+
+Do not type Zoom codes into page HTML. Re-run the converter after the sheet changes. Each Zoom
+card shows a **Join on Zoom** button when a link is present, the Meeting ID, the Passcode, and a
+tap-to-call link for the call-in number when those values are present.
 
 ## Links to the Church's call-in meetings (Zoom meetings)
 
@@ -39,8 +44,9 @@ site", that opens the matching call-in meeting on the Church's official meeting 
 The link itself contains no codes; the Church's page shows the call-in details.
 
 The links live in `data/zoom-links.json`, **not** in `data/meetings.json`, so the weekly spreadsheet
-sync (which regenerates `meetings.json`) never removes them. `assets/js/site.js` matches each link to
-a Zoom meeting by `day` + `time_sort` + `audience` when the page loads.
+sync (which regenerates `meetings.json`) never removes them. They sit under the Zoom join details
+on each card. `assets/js/site.js` matches each link to a Zoom meeting by `day` + `time_sort` +
+`audience` when the page loads.
 
 - `general_url` is the Church's call-in listing for American Fork, UT (phone/video meetings).
 - Each entry in `links` has a `url`. Use the meeting's own page on the Church site, in the stable form
@@ -73,6 +79,9 @@ other values are copied from the sheet exactly as written (whitespace tidied onl
 or complete addresses in the script or in `meetings.json`; any change must be made in the
 spreadsheet itself. Map links may still append the city from the meeting name if the address has
 no city, plus ", UT", so the pin can be found—this does not change the published address text.
+The converter also drops the name **Kallas** from `group_leaders` (Jake asked that this name stay
+off the site). Other leader names on the same row are kept. If the sheet still lists Kallas, do
+not add that name back by hand.
 
 ## Meetings map (Schedule page)
 
@@ -114,7 +123,7 @@ Each meeting in `data/meetings.json` looks like this:
   "time_sort": "12:00",                 // 24h, for sorting only
   "location": "240 S Center St, American Fork",
   "map_url": "https://www.google.com/maps/search/?api=1&query=...",
-  "zoom_details": "on-request",       // Zoom meetings only; no codes, ever
+  "zoom_url": "", "meeting_id": "", "passcode": "", "phone": "",   // Zoom meetings only; from the sheet
   "group_leaders": "Swasey/Tucker",
   "notes": "",
   "id": "monday-12-00-american-fork-general-addiction-men-women"
